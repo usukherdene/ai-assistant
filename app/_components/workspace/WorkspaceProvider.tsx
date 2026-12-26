@@ -1,5 +1,6 @@
 "use client";
 
+import { useChat } from "@ai-sdk/react";
 import { generateAssistantImage } from "@/app/actions";
 import { usePathname } from "next/navigation";
 import { createContext, PropsWithChildren, useContext, useState } from "react";
@@ -10,7 +11,9 @@ export const useWorkspaceContext = () => {
   const context = useContext(WorkspaceContext);
 
   if (!context) {
-    throw new Error("useWorkspaceContext must be used inside WorkspaceProvider.");
+    throw new Error(
+      "useWorkspaceContext must be used inside WorkspaceProvider.",
+    );
   }
 
   return context;
@@ -21,21 +24,25 @@ export const WorkspaceProvider = ({ children }: PropsWithChildren) => {
   const [isGeneratingImage, setIsGeneratingImage] = useState<boolean>(false);
   const [image, setImage] = useState<GenerateImage | null>(null);
 
+  const { messages, sendMessage, status } = useChat();
+  console.log(messages);
+
   const send = async (rawPrompt: string): Promise<boolean> => {
-    const prompt = rawPrompt.trim()
+    const prompt = rawPrompt.trim();
 
     try {
       if (isImagePage) {
-        setIsGeneratingImage(true)
-        const generateImage = await generateAssistantImage(prompt)
-        setIsGeneratingImage(false)
-        setImage(generateImage)
-        }else {
+        setIsGeneratingImage(true);
+        const generateImage = await generateAssistantImage(prompt);
+        setIsGeneratingImage(false);
+        setImage(generateImage);
+      } else {
+        await sendMessage({ text: prompt });
       }
 
-      return true
+      return true;
     } catch {
-      return true
+      return true;
     }
   };
 
