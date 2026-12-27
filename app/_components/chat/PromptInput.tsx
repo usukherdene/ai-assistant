@@ -1,9 +1,10 @@
+
 "use client";
 
-import { Textarea } from "@/components/ui/textarea";
 import { useState } from "react";
-import { Image as ImageIcon, MessageSquare } from "lucide-react";
-import { useWorkspaceContext } from "@/app/_components/workspace/WorkspaceProvider";
+import { ArrowUp, Image as ImageIcon, MessageSquare } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { useWorkspaceContext } from "../workspace/WorkspaceProvider";
 
 type PromptInputProps = {
   mode: "chat" | "image";
@@ -13,7 +14,8 @@ export const PromptInput = ({ mode }: PromptInputProps) => {
   const [prompt, setPrompt] = useState("");
   const { send, pending } = useWorkspaceContext();
 
-  const ModeIcon = mode === "image" ? ImageIcon : MessageSquare;
+  const isImage = mode === "image";
+  const ModeIcon = isImage ? ImageIcon : MessageSquare;
 
   const handleSubmit = async () => {
     if (!prompt.trim() || pending) return;
@@ -26,34 +28,49 @@ export const PromptInput = ({ mode }: PromptInputProps) => {
   };
 
   return (
-    <div className="mx-auto w-full max-w-3xl">
-      <div className="rounded-3xl border border-white/10 bg-[#132725] p-3 shadow-2xl shadow-black/20 transition-colors focus-within:border-teal-300/40 sm:p-4">
-        <label className="sr-only" htmlFor={`${mode}-draft`}>
-          {mode === "image" ? "Image description" : "Message draft"}
-        </label>
+    <div className="mx-auto w-full max-w-[704px]">
+      <div className="flex flex-col gap-2 rounded-3xl border border-white/10 bg-[#132725] p-4">
 
         <Textarea
-          id={`${mode}-draft`}
-          className="min-h-20 max-h-48 resize-none border-0 bg-transparent px-2 py-2 text-zinc-100 shadow-none placeholder:text-zinc-500 focus-visible:ring-0"
-          placeholder={mode === "image" ? "Describe an image…" : "Write a draft…"}
+          placeholder={isImage ? "Describe an image..." : "Ask anything…"}
           value={prompt}
           maxLength={8000}
           disabled={pending}
           onChange={(event) => setPrompt(event.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.shiftKey) {
+              event.preventDefault();
               handleSubmit();
             }
           }}
+          className="h-20 min-h-20 max-h-20 resize-none border-0 bg-transparent p-2 text-base leading-6 text-zinc-100 shadow-none outline-none placeholder:text-zinc-500 focus-visible:border-0 focus-visible:ring-0 focus-visible:ring-offset-0"
         />
 
-        <div className="flex items-center gap-2 px-1 pt-2 text-xs text-zinc-400">
-          <ModeIcon className="shrink-0 text-teal-300" size={16} />
-          <span>
-            {mode === "image" ? "Image generation" : "Chat"} is unavailable.
-            Drafts stay on this page.
-          </span>
+        <div className="flex h-9 items-center justify-between gap-3 px-1">
+
+          <div className="flex min-w-0 items-center gap-2 text-xs text-zinc-400">
+            <ModeIcon size={16} className="shrink-0" />
+            <span className="truncate">
+              {isImage
+                ? "Image generation"
+                : "AI Assistant · Enter to send, Shift + Enter for a new line"}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleSubmit}
+            disabled={!prompt.trim() || pending}
+            className="flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#5eead4] px-4 text-sm font-semibold text-[#042f2e] transition-colors hover:bg-teal-300 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {pending ? (
+              <span className="size-[18px] animate-spin rounded-full border-2 border-teal-900/20 border-t-teal-900" />
+            ) : (
+              <ArrowUp size={18} />
+            )}
+            {isImage ? "Generate" : "Send"}
+          </button>
+
         </div>
       </div>
     </div>

@@ -27,39 +27,46 @@ export const WorkspaceProvider = ({ children }: PropsWithChildren) => {
   const [isGeneratingImage, setIsGeneratingImage] = useState<boolean>(false);
   const [image, setImage] = useState<GenerateImage | null>(null);
 
-  const { messages, sendMessage, status } = useChat({ transport: chatTransport });
+  const { messages, sendMessage, status } = useChat({
+    transport: chatTransport,
+  });
 
-  const isChatBusy = status === "submitted" || status === "streaming"
-  const pending = isImagePage ? isGeneratingImage : isChatBusy
+  const isChatBusy = status === "submitted" || status === "streaming";
+  const pending = isImagePage ? isGeneratingImage : isChatBusy;
 
-  const turns = getChatTurns(messages)
+  const turns = getChatTurns(messages);
 
   const send = async (rawPrompt: string): Promise<boolean> => {
     const prompt = rawPrompt.trim();
 
+    if (!prompt) return false;
+
     try {
       if (isImagePage) {
         setIsGeneratingImage(true);
-        const generateImage = await generateAssistantImage(prompt);
-        setIsGeneratingImage(false);
-        setImage(generateImage);
+        const generatedImage = await generateAssistantImage(prompt);
+        setImage(generatedImage);
       } else {
         await sendMessage({ text: prompt });
       }
 
       return true;
-    } catch {
-      return true;
+    } catch (error) {
+      console.error("Send failed:", error);
+      return false;
+    } finally {
+      if (isImagePage) {
+        setIsGeneratingImage(false);
+      }
     }
   };
-  
-    const workspace : Workspace = {
-      turns,
-      pending,
-      image,
-      send,
-    }
 
+  const workspace: Workspace = {
+    turns,
+    pending,
+    image,
+    send,
+  };
 
   return (
     <WorkspaceContext.Provider value={workspace}>
@@ -81,12 +88,13 @@ function getChatTurns(
       .join("");
 
     if (message.role === "user") {
-      const answer = messages[index + 1]?.role === "assistant"
-        ? messages[index + 1].parts
-            .filter((part) => part.type === "text")
-            .map((part) => part.text)
-            .join("")
-        : "";
+      const answer =
+        messages[index + 1]?.role === "assistant"
+          ? messages[index + 1].parts
+              .filter((part) => part.type === "text")
+              .map((part) => part.text)
+              .join("")
+          : "";
 
       turns.push({
         id: message.id,
@@ -108,4 +116,3 @@ function getChatTurns(
 
   return turns;
 }
-
