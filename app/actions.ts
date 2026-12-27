@@ -9,12 +9,7 @@ import {
   type UIMessage,
 } from "ai";
 
-// Chat streaming
-export const streamChat = async ({
-  messages,
-}: {
-  messages: UIMessage[];
-}) => {
+export const streamChat = async ({ messages }: { messages: UIMessage[] }) => {
   const convertedMessages = await convertToModelMessages(messages);
 
   const result = streamText({
@@ -27,7 +22,6 @@ export const streamChat = async ({
   });
 };
 
-// Image generation
 export const generateAssistantImage = async (
   prompt: string,
 ): Promise<GenerateImage> => {

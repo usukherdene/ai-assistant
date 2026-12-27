@@ -11,7 +11,6 @@ export const ImagePageContent = ({ children }: PropsWithChildren) => {
   return (
     <main className="min-h-0 flex-1 overflow-y-auto bg-[#091414] px-5 py-8 sm:px-8 sm:py-10">
       <div className="mx-auto grid w-full max-w-6xl gap-10 lg:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.2fr)] lg:items-start">
-        {/* Left: Image prompt */}
         <section className="space-y-6">
           <div>
             <p className="text-sm font-semibold text-teal-300">
@@ -40,7 +39,6 @@ export const ImagePageContent = ({ children }: PropsWithChildren) => {
 )}
         </section>
 
-        {/* Right: Generated image */}
         <section className="min-w-0 space-y-4">
           <h2 className="text-lg font-semibold">Current image</h2>
 
