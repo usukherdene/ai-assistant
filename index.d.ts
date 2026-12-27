@@ -13,5 +13,6 @@ type Workspace = {
   turns: ChatTurn[];
   image: GenerateImage | null;
   pending: boolean;
-  send: (promp: string) => Promise<boolean>;
+  error: string | null;
+  send: (prompt: string) => Promise<boolean>;
 };

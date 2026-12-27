@@ -3,7 +3,12 @@
 import { UIMessage, useChat } from "@ai-sdk/react";
 import { generateAssistantImage } from "@/app/actions";
 import { usePathname } from "next/navigation";
-import { createContext, PropsWithChildren, useContext, useState } from "react";
+import {
+  createContext,
+  PropsWithChildren,
+  useContext,
+  useState,
+} from "react";
 import { chatTransport } from "@/app/lib/server-chat-transport";
 import { UIDataTypes, UITools } from "ai";
 
@@ -26,45 +31,69 @@ export const WorkspaceProvider = ({ children }: PropsWithChildren) => {
 
   const [isGeneratingImage, setIsGeneratingImage] = useState<boolean>(false);
   const [image, setImage] = useState<GenerateImage | null>(null);
+  const [imageError, setImageError] = useState<string | null>(null);
 
-  const { messages, sendMessage, status } = useChat({
+  const {
+    messages,
+    sendMessage,
+    status,
+    error: chatError,
+    clearError,
+  } = useChat({
     transport: chatTransport,
   });
 
   const isChatBusy = status === "submitted" || status === "streaming";
   const pending = isImagePage ? isGeneratingImage : isChatBusy;
 
+  const error = isImagePage
+    ? imageError
+    : chatError?.message ?? null;
+
   const turns = getChatTurns(messages);
 
   const send = async (rawPrompt: string): Promise<boolean> => {
-    const prompt = rawPrompt.trim();
+  const prompt = rawPrompt.trim();
 
-    if (!prompt) return false;
+  if (!prompt) return false;
 
-    try {
-      if (isImagePage) {
-        setIsGeneratingImage(true);
-        const generatedImage = await generateAssistantImage(prompt);
-        setImage(generatedImage);
-      } else {
-        await sendMessage({ text: prompt });
-      }
+  setImageError(null);
+  clearError();
 
-      return true;
-    } catch (error) {
-      console.error("Send failed:", error);
-      return false;
-    } finally {
-      if (isImagePage) {
-        setIsGeneratingImage(false);
-      }
+  try {
+    if (isImagePage) {
+      setIsGeneratingImage(true);
+
+      const generatedImage = await generateAssistantImage(prompt);
+
+      setImage(generatedImage);
+    } else {
+      await sendMessage({ text: prompt });
     }
-  };
+
+    return true;
+  } catch (error) {
+    console.error("Send failed:", error);
+
+    if (isImagePage) {
+      setImageError(
+        "Unable to connect. Please check your internet connection and try again.",
+      );
+    }
+
+    return false;
+  } finally {
+    if (isImagePage) {
+      setIsGeneratingImage(false);
+    }
+  }
+};
 
   const workspace: Workspace = {
     turns,
     pending,
     image,
+    error,
     send,
   };
 
@@ -82,6 +111,7 @@ function getChatTurns(
 
   for (let index = 0; index < messages.length; index++) {
     const message = messages[index];
+
     const content = message.parts
       .filter((part) => part.type === "text")
       .map((part) => part.text)
