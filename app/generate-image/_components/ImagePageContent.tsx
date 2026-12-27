@@ -6,12 +6,11 @@ import { Download, Image as ImageIcon } from "lucide-react";
 import { useWorkspaceContext } from "@/app/_components/workspace/WorkspaceProvider";
 
 export const ImagePageContent = ({ children }: PropsWithChildren) => {
-  const { image, pending } = useWorkspaceContext();
+  const { image, pending, error } = useWorkspaceContext();
 
   return (
     <main className="min-h-0 flex-1 overflow-y-auto bg-[#091414] px-5 py-8 sm:px-8 sm:py-10">
       <div className="mx-auto grid w-full max-w-6xl gap-10 lg:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.2fr)] lg:items-start">
-
         {/* Left: Image prompt */}
         <section className="space-y-6">
           <div>
@@ -30,6 +29,15 @@ export const ImagePageContent = ({ children }: PropsWithChildren) => {
           </div>
 
           {children}
+
+          {error && (
+  <div
+    role="alert"
+    className="flex min-h-[46px] items-center rounded-xl border border-rose-400/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
+  >
+    {error}
+  </div>
+)}
         </section>
 
         {/* Right: Generated image */}
@@ -37,7 +45,6 @@ export const ImagePageContent = ({ children }: PropsWithChildren) => {
           <h2 className="text-lg font-semibold">Current image</h2>
 
           <div className="flex min-h-80 flex-col items-center justify-center rounded-3xl border border-white/10 bg-white/[0.03] p-4 sm:min-h-[28rem]">
-
             {image ? (
               <>
                 <img
